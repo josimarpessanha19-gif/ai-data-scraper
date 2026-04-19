@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  scraper-api:
+    build: .
+    container_name: ai_scraper_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - ENVIRONMENT=production
+    networks:
+      - scraper_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/api/v1/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    # Cap de recursos para impedir que o Playwright derrube a máquina
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+
+networks:
+  scraper_network:
+    driver: bridge
